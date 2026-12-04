@@ -1,5 +1,81 @@
-# sound-toolkit
+# Sound Toolkit
 
+Программа для генерации, записи и анализа звука в акустическом 2D-волноводе
+(ИТМО, Физико-технический факультет). Версия 2: оконный интерфейс, запуск по иконке,
+сравнение измерений и сохранение графиков в один клик.
 
+*A desktop tool for generating, recording and analysing sound in a 2D acoustic waveguide.
+The interface is available in Russian and English.*
 
-The project is aimed to develop a simple program for generation, recording and analysis of sound. Expectedly, the program will be used for experimental measurements, first of all conducted at ITMO University, Shool of Physics and Engineering. 
+## Скачать и запустить (Windows)
+
+1. Откройте раздел **[Releases](../../releases)** и скачайте `SoundToolkit.exe`.
+2. Дважды щёлкните по файлу. Python, Anaconda и терминал не нужны.
+
+> Windows SmartScreen может показать предупреждение для неподписанной программы:
+> «Подробнее» → «Выполнить в любом случае».
+
+## Возможности
+
+- **Вкладка «Измерение»**: выбор микрофона и динамика из списка, проверка уровня микрофона,
+  синус / ЛЧМ (chirp) / ступенчатый свип, индикатор уровня и прогресс-бар,
+  автоматическая проверка параметров, подсказки у каждого поля.
+- **Вкладка «Анализ и сравнение»**: несколько измерений на одном графике, эталон и передаточные
+  потери TL = 20·lg(сигнал/эталон), полосовой фильтр Баттерворта, кГц/Гц, дБ, лог. масштаб.
+  Файлы `.wav` и `.txt` можно перетащить в окно.
+- **Графики**: сохранение в PNG (300 dpi), SVG, PDF, копирование в буфер обмена,
+  экспорт чисел в CSV. Каждое измерение автоматически сохраняется в папку
+  `Документы\SoundToolkit\recordings\<дата-время>` вместе с `spectrum.png`.
+- Настройки запоминаются между запусками. Русский и английский язык (меню «Язык»).
+
+## Запуск из исходников
+
+```bash
+pip install -r requirements.txt
+python run.py            # или: python -m sound_toolkit
+```
+
+## Сборка .exe самостоятельно
+
+- Локально на Windows: `build_exe.bat` → `dist\SoundToolkit.exe`.
+- Через GitHub: создайте тег и отправьте его, Actions соберёт exe и приложит к релизу.
+
+```bash
+git tag v2.0.0
+git push origin v2.0.0
+```
+
+## Формат результатов
+
+Совместим с первой версией программы:
+
+| Файл | Содержимое |
+|---|---|
+| `parameters.txt` | параметры сигнала, устройства, время |
+| `generated_signal.wav`, `signal_generated.txt` | проигранный сигнал и его спектр |
+| `recorded_signal_N.wav` | запись каждого цикла |
+| `signal_recorded_avg.txt` | усреднённый спектр (частота, амплитуда) |
+| `amplitudes_sweep.txt` | амплитуда по частотам для режима «Свип» |
+| `spectrum.png` | график измерения |
+
+## Структура проекта
+
+```
+run.py                  точка входа
+sound_toolkit/
+  dsp.py                спектр, фильтр, TL, чтение файлов (без Qt и звуковой карты)
+  audio.py              устройства, запись/воспроизведение, поток измерения
+  results.py            сохранение результатов
+  mainwindow.py         окно и вкладки
+  plotting.py           график, панель сохранения
+  widgets.py, theme.py  индикатор уровня, светлая тема
+  i18n.py               тексты RU/EN
+tests/                  pytest (звуковая карта подменяется фиктивной)
+```
+
+## Тесты
+
+```bash
+pip install pytest
+python -m pytest
+```
