@@ -7,13 +7,19 @@
 *A desktop tool for generating, recording and analysing sound in a 2D acoustic waveguide.
 The interface is available in Russian and English.*
 
-## Скачать и запустить (Windows)
+## Скачать и установить (Windows)
 
-1. Откройте раздел **[Releases](../../releases)** и скачайте `SoundToolkit.exe`.
-2. Дважды щёлкните по файлу. Python, Anaconda и терминал не нужны.
+Откройте **[последний релиз](../../releases/latest)** и скачайте один из файлов:
+
+- **`SoundToolkit-Setup.exe`** — установщик. Запустите его и следуйте инструкциям мастера.
+  Установка выполняется в профиль текущего пользователя и не требует прав администратора.
+- **`SoundToolkit.exe`** — портативная версия. Не требует установки: сохраните файл и запустите двойным щелчком.
+- **`SHA256SUMS.txt`** — контрольные SHA-256 суммы для проверки загруженных файлов.
+
+Python, Anaconda и терминал для Windows-сборки не нужны. Приложение предназначено для Windows x64.
 
 > Windows SmartScreen может показать предупреждение для неподписанной программы:
-> «Подробнее» → «Выполнить в любом случае».
+> это ожидаемо для сборки без сертификата подписи. Проверяйте, что файл загружен из Releases этого репозитория.
 
 ## Возможности
 
@@ -30,20 +36,30 @@ The interface is available in Russian and English.*
 
 ## Запуск из исходников
 
+Рекомендуется Python 3.11 (поддерживается диапазон, указанный зависимостями проекта).
+
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python run.py            # или: python -m sound_toolkit
 ```
 
-## Сборка .exe самостоятельно
+## Сборка Windows
 
-- Локально на Windows: `build_exe.bat` → `dist\SoundToolkit.exe`.
-- Через GitHub: создайте тег и отправьте его, Actions соберёт exe и приложит к релизу.
+- Портативный exe: `build_exe.bat` → `dist\SoundToolkit.exe`.
+- Установщик: после сборки exe запустите Inno Setup 6 с файлом `installer.iss`.
+- Автоматически: GitHub Actions проверяет тесты, собирает exe и установщик для Windows x64.
+
+Для публикации новой версии обновите версию в `sound_toolkit/__init__.py` и `installer.iss`,
+создайте тег соответствующей версии и отправьте его:
 
 ```bash
 git tag v2.0.0
 git push origin v2.0.0
 ```
+
+После успешных тестов GitHub Actions создаст GitHub Release и приложит установщик,
+портативный exe и контрольные суммы. Запуск workflow вручную создаёт проверяемый build artifact,
+но не публикует релиз.
 
 ## Формат результатов
 
@@ -71,11 +87,16 @@ sound_toolkit/
   widgets.py, theme.py  индикатор уровня, светлая тема
   i18n.py               тексты RU/EN
 tests/                  pytest (звуковая карта подменяется фиктивной)
+installer.iss           сценарий Windows-установщика
 ```
 
 ## Тесты
 
 ```bash
-pip install pytest
-python -m pytest
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
 ```
+
+## Лицензия
+
+GNU GPL-3.0. См. [LICENSE](LICENSE).
