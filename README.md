@@ -1,2 +1,5 @@
 # sound-toolkit
-A program written in Python for performing measurements in an acoustic 2D waveguide.
+
+
+
+The project is aimed to develop a simple program for generation, recording and analysis of sound. Expectedly, the program will be used for experimental measurements, first of all conducted at ITMO University, Shool of Physics and Engineering. 
